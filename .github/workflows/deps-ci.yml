@@ -42,3 +42,27 @@ jobs:
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@latest
           "$(go env GOPATH)/bin/govulncheck" ./...
+
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hashgen_rust
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy
+          rustup override set stable
+          rustc --version
+          cargo --version
+      - name: Build
+        run: cargo build --release --locked
+      - name: Test
+        run: cargo test --locked
+      - name: Static analysis
+        run: cargo clippy --locked --all-targets
+      - name: Vulnerability check
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit
